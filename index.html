@@ -333,14 +333,14 @@ function vLate(){
       o.n++;o.amt+=x.amount;if(x.date&&(!o.oldest||x.date<o.oldest))o.oldest=x.date;if(x.note)o.notes.add(x.note);o.types.add(x.type)});
     const list=Object.values(g).sort((a,b)=>b.amt-a.amt);
     const LIM=1500;
-    body=`<div class="card"><h3>المتأخرات بالعميل والوحدة – ${fmt(list.length)} عميل/وحدة</h3><div class="scroll"><table class="ltab"><thead><tr><th>العميل</th><th>الوحدة</th>${multi()?'<th>المشروع</th>':''}<th>عدد الأقساط</th><th>إجمالي المتأخر</th><th>أقدم استحقاق</th><th>أيام التأخير</th><th>الملاحظات</th></tr></thead><tbody>
-    ${list.slice(0,LIM).map(o=>{const d=o.oldest?Math.max(0,Math.round((U-new Date(o.oldest+'T00:00:00'))/86400000)):null;return `<tr><td class="n">${esc(o.client)}</td><td>${esc(o.unit)}</td>${multi()?`<td>${esc(DATA.projects[o.p])}</td>`:''}<td>${fmt(o.n)}</td><td><b>${fmt(o.amt)}</b></td><td>${o.oldest||'—'}</td><td>${d===null?'—':fmt(d)}</td><td class="n lnote">${esc([...o.notes].join(' | '))}</td></tr>`}).join('')}
+    body=`<div class="card"><h3>المتأخرات بالعميل والوحدة – ${fmt(list.length)} عميل/وحدة</h3><div class="scroll"><table class="ltab"><thead><tr><th>العميل</th><th>الوحدة</th>${multi()?'<th>المشروع</th>':''}<th>عدد الأقساط</th><th>إجمالي المتأخر</th><th>أقدم استحقاق</th><th>شهر أقدم استحقاق</th><th>أيام التأخير</th><th>الملاحظات</th></tr></thead><tbody>
+    ${list.slice(0,LIM).map(o=>{const d=o.oldest?Math.max(0,Math.round((U-new Date(o.oldest+'T00:00:00'))/86400000)):null;return `<tr><td class="n">${esc(o.client)}</td><td>${esc(o.unit)}</td>${multi()?`<td>${esc(DATA.projects[o.p])}</td>`:''}<td>${fmt(o.n)}</td><td><b>${fmt(o.amt)}</b></td><td>${o.oldest||'—'}</td><td>${o.oldest?mlabel(o.oldest.slice(0,7)):'—'}</td><td>${d===null?'—':fmt(d)}</td><td class="n lnote">${esc([...o.notes].join(' | '))}</td></tr>`}).join('')}
     </tbody></table></div>${list.length>LIM?`<p class="muted">معروض أول ${fmt(LIM)} من ${fmt(list.length)}.</p>`:''}</div>`;
   }else{
     const sorted=[...rows].sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1);
     const LIM=1500;
-    body=`<div class="card"><h3>تفاصيل الأقساط المتأخرة – ${fmt(rows.length)} قسط</h3><div class="scroll"><table class="ltab"><thead><tr><th>تاريخ الاستحقاق</th><th>العميل</th><th>الوحدة</th>${multi()?'<th>المشروع</th>':''}<th>النوع</th><th>المبلغ المتأخر</th><th>أيام التأخير</th><th>الملاحظات</th></tr></thead><tbody>
-    ${sorted.slice(0,LIM).map(x=>{const d=days(x);return `<tr><td>${x.date||'—'}</td><td class="n">${esc(x.client)}</td><td>${esc(x.unit)}</td>${multi()?`<td>${esc(DATA.projects[x.p])}</td>`:''}<td>${esc(x.type)}</td><td><b>${fmt(x.amount)}</b></td><td>${d===null?'—':fmt(d)}</td><td class="n lnote">${esc(x.note)}</td></tr>`}).join('')}
+    body=`<div class="card"><h3>تفاصيل الأقساط المتأخرة – ${fmt(rows.length)} قسط</h3><div class="scroll"><table class="ltab"><thead><tr><th>تاريخ الاستحقاق</th><th>شهر الاستحقاق</th><th>العميل</th><th>الوحدة</th>${multi()?'<th>المشروع</th>':''}<th>النوع</th><th>المبلغ المتأخر</th><th>أيام التأخير</th><th>الملاحظات</th></tr></thead><tbody>
+    ${sorted.slice(0,LIM).map(x=>{const d=days(x);return `<tr><td>${x.date||'—'}</td><td>${x.date?mlabel(x.date.slice(0,7)):'—'}</td><td class="n">${esc(x.client)}</td><td>${esc(x.unit)}</td>${multi()?`<td>${esc(DATA.projects[x.p])}</td>`:''}<td>${esc(x.type)}</td><td><b>${fmt(x.amount)}</b></td><td>${d===null?'—':fmt(d)}</td><td class="n lnote">${esc(x.note)}</td></tr>`}).join('')}
     </tbody></table></div>${sorted.length>LIM?`<p class="muted">معروض أول ${fmt(LIM)} من ${fmt(sorted.length)}.</p>`:''}</div>`;
   }
   document.getElementById('view').innerHTML=`
