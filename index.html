@@ -177,7 +177,7 @@ const money=n=>`<small>ج.م</small> ${fmt(n)}`;
 const mkey=d=>d.slice(0,7);
 const mlabel=k=>{const[y,m]=k.split('-');return AR_M[+m-1]+' '+y};
 let CUT='';                       // أول الشهر الحالي: أي استحقاق قبله = متأخر
-const state={psub:'proj',pyear:'all',pmonths:['01','02','03','04','05','06','07','08','09','10','11','12'],pmopen:false,mkind:'all',myear:'all',proj:'all',sub:'all',lcat:'all',lq:'',lview:'grp',tab:'inst',month:'latest',ryear:'cur',rmonth:'all',rmode:'all',cmonth:'all',smonth:'all'};
+const state={psub:'proj',pyear:'all',pmonths:['01','02','03','04','05','06','07','08','09','10','11','12'],pmopen:false,mkind:'all',myear:'all',proj:'all',sub:'all',lcat:'all',lq:'',lmonth:'all',lview:'grp',tab:'inst',month:'latest',ryear:'cur',rmonth:'all',rmode:'all',cmonth:'all',smonth:'all'};
 let charts=[];
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const groupSum=(a,kf,vf)=>{const o={};a.forEach(x=>{const k=kf(x);o[k]=(o[k]||0)+vf(x)});return o};
@@ -309,7 +309,11 @@ const LCATS=[['all','الكل'],['0','الأقساط'],['2','الجراج'],['m'
 const lgrp=c=>c===0?'0':c===2?'2':(c===4||c===5)?'m':'3';
 function vLate(){
   const ALL=F(DATA.late);
-  const A=state.lcat==='all'?ALL:ALL.filter(x=>lgrp(x.cat)===state.lcat);
+  const lmonths=[...new Set(ALL.filter(x=>x.date).map(x=>x.date.slice(0,7)))].sort();
+  const hasNoDate=ALL.some(x=>!x.date);
+  if(state.lmonth!=='all'&&state.lmonth!=='none'&&!lmonths.includes(state.lmonth))state.lmonth='all';
+  const A0=state.lcat==='all'?ALL:ALL.filter(x=>lgrp(x.cat)===state.lcat);
+  const A=state.lmonth==='all'?A0:state.lmonth==='none'?A0.filter(x=>!x.date):A0.filter(x=>x.date&&x.date.slice(0,7)===state.lmonth);
   const q=state.lq.trim().toLowerCase();
   const rows=q?A.filter(x=>(x.client+' '+x.unit+' '+x.note+' '+x.type).toLowerCase().includes(q)):A;
   const U=new Date(DATA.updated+'T00:00:00');
@@ -346,6 +350,7 @@ function vLate(){
   document.getElementById('view').innerHTML=`
   <div class="filters"><label>النوع:</label><select id="lc">${opt(LCATS,state.lcat)}</select>
     <label>العرض:</label><select id="lv">${opt([['grp','مجمّع بالعميل والوحدة'],['det','تفصيلي (قسط قسط)']],state.lview)}</select>
+    <label>شهر الاستحقاق:</label><select id="lm">${opt([['all','كل الشهور'],...lmonths.map(k=>[k,mlabel(k)]),...(hasNoDate?[['none','بدون تاريخ']]:[])],state.lmonth)}</select>
     <label>بحث:</label><input id="lq" class="lsearch" type="search" placeholder="اسم العميل أو الوحدة أو الملاحظات" value="${esc(state.lq)}"></div>
   <div class="kpis">
     ${card('إجمالي المتأخرات',money(total))}
@@ -359,7 +364,7 @@ function vLate(){
   ${otherTypes.length?`<div class="kpis k3" style="margin-top:18px">${otherTypes.map(t=>card(esc(t)+' (متأخر)',money(sum(ALL.filter(x=>lgrp(x.cat)==='3'&&x.type===t),x=>x.amount)))).join('')}</div>`:''}
   <div class="card" style="margin:18px 0"><h3>المتأخرات حسب مدة التأخير</h3><div class="chartbox"><canvas id="lc1"></canvas></div></div>
   ${body}`;
-  bindSel('lc','lcat');bindSel('lv','lview');
+  bindSel('lc','lcat');bindSel('lv','lview');bindSel('lm','lmonth');
   const qi=document.getElementById('lq');
   qi.oninput=()=>{state.lq=qi.value;const pos=qi.selectionStart;render();const n=document.getElementById('lq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   mk('lc1',{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:'#c0392b',borderRadius:4}]},options:vOpts()});
